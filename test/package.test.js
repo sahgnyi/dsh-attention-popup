@@ -74,7 +74,7 @@ test('icon and preview stay within documented size budgets and avoid active cont
 
 test('package files list covers the helper binary, Client half, and runtime modules', () => {
   const pkg = readJson('package.json')
-  for (const entry of ['index.js', 'client.js', 'src', 'bin', 'native', 'tools', 'cordis.patch.yml', 'locale/*.json', 'docs', 'icon.svg', 'README.md', 'LICENSE']) {
+  for (const entry of ['index.js', 'client.js', 'src', 'bin', 'native', 'tools', 'cordis.patch.yml', 'locale/*.json', 'docs', 'assets', 'screenshots.json', 'icon.svg', 'README.md', 'README.en.md', 'LICENSE']) {
     assert.ok(pkg.files.includes(entry), `${entry} should be in files`)
   }
 })
@@ -88,4 +88,29 @@ test('README documents the interactive features and contains no demo feature', (
   const license = readFileSync(path.join(root, 'LICENSE'), 'utf8')
   assert.match(license, /^MIT License/)
   assert.match(license, /SHANG SHAOLONG \(sahgnyi\)/)
+})
+
+test('market storefront assets are raster images and screenshots.json points at them', () => {
+  const iconPath = path.join(root, 'assets', 'icon.png')
+  assert.equal(existsSync(iconPath), true, 'assets/icon.png should exist')
+  const icon = readFileSync(iconPath)
+  assert.deepEqual([...icon.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  assert.ok(icon.length <= 512 * 1024)
+
+  const shots = JSON.parse(readFileSync(path.join(root, 'screenshots.json'), 'utf8'))
+  assert.ok(Array.isArray(shots))
+  assert.ok(shots.length >= 1 && shots.length <= 8)
+  for (const relative of shots) {
+    assert.equal(typeof relative, 'string')
+    assert.equal(relative.startsWith('/'), false)
+    assert.equal(relative.split('/').includes('..'), false)
+    const file = path.join(root, relative)
+    assert.equal(existsSync(file), true, `${relative} should exist`)
+    assert.deepEqual([...readFileSync(file).subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  }
+  const readme = readFileSync(path.join(root, 'README.md'), 'utf8')
+  for (const relative of shots) assert.match(readme, new RegExp(relative.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  assert.match(readme, /github:sahgnyi\/dsh-attention-popup/)
+  const english = readFileSync(path.join(root, 'README.en.md'), 'utf8')
+  assert.match(english, /SHANG SHAOLONG \(sahgnyi\)/)
 })
