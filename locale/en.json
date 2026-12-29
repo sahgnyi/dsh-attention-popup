@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Attention popup",
+    "description": "Shows a monochrome interactive reminder in the bottom-right corner of your Windows screen when a task pauses for your approval, confirmation, or answer while you are away from the DeepSeek Harness window. Read the prompt and choices and approve, reject, select, or type an answer directly in the popup; the result is applied to the DSH page. The popup only submits your explicit choices and never changes permission policy. Permission reminders require the Ask policy; Windows desktop only.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,4 @@
+# Host-only bundle: watches blocking user waits and drives the bundled Windows popup helper.
+- insert:
+    - id: attention-popup
+      name: 'dsh-attention-popup'

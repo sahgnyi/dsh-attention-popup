@@ -1,0 +1,69 @@
+{
+  "name": "dsh-attention-popup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shows a monochrome Windows popup that lets you read and answer DeepSeek Harness approval and question requests without returning to the app.",
+  "license": "MIT",
+  "author": "SHANG SHAOLONG (sahgnyi)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahgnyi/dsh-attention-popup.git"
+  },
+  "homepage": "https://github.com/sahgnyi/dsh-attention-popup#readme",
+  "bugs": {
+    "url": "https://github.com/sahgnyi/dsh-attention-popup/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "windows",
+    "notification",
+    "approval",
+    "user-questions"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src",
+    "bin",
+    "native",
+    "tools",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build:helper": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build-helper.ps1"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.4.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-approval",
+        "@deepseek-ai/dsh-client-ui-user-questions"
+      ]
+    }
+  }
+}
