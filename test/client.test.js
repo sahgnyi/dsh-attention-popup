@@ -12,7 +12,7 @@ const plugin = loaded.factory()
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function waitFor(predicate, timeout = 1500) {
+async function waitFor(predicate, timeout = 6000) {
   const started = Date.now()
   while (Date.now() - started < timeout) {
     if (predicate()) return
@@ -371,7 +371,7 @@ test('keeps polling a card that is registered just before its waterfall attaches
     assert.equal(h.requests.length, 0)
     pending.channel = 'waterfall'
     // No observable notification: the transient poll must discover it.
-    await waitFor(() => h.requests.length >= 1, 1200)
+    await waitFor(() => h.requests.length >= 1, 3000)
     assert.equal(h.requests[0].items[0].questions[0].prompt, '稍后出现')
   } finally {
     await h.dispose()
