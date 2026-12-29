@@ -427,10 +427,12 @@ window.__ModuleLoader__.load({
           async function tick() {
             if (stopped || inflight) return
             const collected = collect()
+            // This tick already snapshots the latest observable state; only a
+            // change arriving during the request should trigger another pass.
+            needsImmediate = false
             const results = outgoing.splice(0)
             const mustSend = collected.items.length > 0 || lastHadItems || results.length > 0
             if (!mustSend) {
-              needsImmediate = false
               if (collected.transient) schedule(250)
               return
             }

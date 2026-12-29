@@ -134,7 +134,7 @@ test('reports an approval with allow-once and reject actions and submits the dec
   })
   pending.onAnswer = () => h.observable.set([])
   try {
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     assert.ok(item)
     assert.equal(item.kind, 'approval')
     assert.equal(item.mode, 'actions')
@@ -146,7 +146,7 @@ test('reports an approval with allow-once and reject actions and submits the dec
       { id: 'allow', label: '允许一次', style: 'primary' },
     ])
     assert.deepEqual(pending.calls, ['allowed-once'])
-    const last = h.requests.at(-1)
+    const last = h.requests.filter((body) => body.results.length > 0).at(-1)
     assert.deepEqual(last.items, [])
     assert.deepEqual(last.results, [{ actionId: 'act-1', key: item.key, ok: true }])
   } finally {
@@ -205,7 +205,7 @@ test('maps form option ids back to verbatim labels and carries custom and multi-
   try {
     pending = makePending(() => h.observable.set([]))
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     const item = h.requests[0].items[0]
     assert.ok(item)
     assert.equal(item.kind, 'question')
@@ -225,7 +225,7 @@ test('maps form option ids back to verbatim labels and carries custom and multi-
         { id: 'q3', selected: ['通知团队', '更新文档'], custom: '额外说明' },
       ],
     })
-    assert.equal(h.requests.at(-1).results[0].ok, true)
+    assert.equal(h.requests.filter((body) => body.results.length > 0).at(-1).results[0].ok, true)
   } finally {
     await h.dispose()
   }
@@ -248,9 +248,9 @@ test('rejects an incomplete form answer and leaves the request open for a retry'
       { id: 'q2', question: '第二题', options: [{ label: 'C' }] },
     ])
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     assert.equal(pending.answers.length, 0)
-    const result = h.requests.at(-1).results[0]
+    const result = h.requests.filter((body) => body.results.length > 0).at(-1).results[0]
     assert.equal(result.ok, false)
     assert.match(result.error, /请完成所有问题/)
   } finally {
@@ -292,7 +292,7 @@ test('shows a fixed approval question as two direct actions and answers with the
       },
     }])
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     assert.ok(createdItem)
     assert.equal(createdItem.eyebrow, '需要授权')
     assert.equal(createdItem.title, '是否允许访问屏幕？')
@@ -328,7 +328,7 @@ test('renders plan review as approve/request-changes actions and maps both outco
   })
   try {
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     assert.equal(planItem.kind, 'plan')
     assert.equal(planItem.eyebrow, '计划审批')
     assert.equal(planItem.title, '是否批准这个计划？')
@@ -354,7 +354,7 @@ test('renders plan review as approve/request-changes actions and maps both outco
   })
   try {
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
     assert.deepEqual(pending.answers, [{ answers: [{ id: 'plan-1', selected: ['批准并继续'] }] }])
   } finally {
     await h.dispose()
@@ -409,8 +409,8 @@ test('reports a rejected submit as a failed result and clears state on unload', 
   try {
     pending = approval({ answer() { return Promise.reject(new Error('this question is no longer answerable')) } })
     h.observable.set([[pending.key, pending]])
-    await waitFor(() => h.requests.length >= 2 && h.requests.at(-1).results.length > 0)
-    const result = h.requests.at(-1).results[0]
+    await waitFor(() => h.requests.length >= 2 && h.requests.some((body) => body.results.length > 0))
+    const result = h.requests.filter((body) => body.results.length > 0).at(-1).results[0]
     assert.equal(result.ok, false)
     assert.match(result.error, /请求已结束/)
   } finally {
